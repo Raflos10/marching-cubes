@@ -1,0 +1,11 @@
+[package]
+name = "marching-cubes"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+bevy_math = ["dep:bevy_math"]
+
+[dependencies]
+bevy_math = { version = "0.18.1", optional = true }
