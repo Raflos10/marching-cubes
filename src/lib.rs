@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::{
-    constants::{EDGE_TABLE, TRIANGLE_TABLE},
+    constants::{EDGE_CONNECTION, EDGE_TABLE, TRIANGLE_TABLE},
     math::interpolate_vec,
     models::{scalar::Scalar, triangle3d::Triangle3d, vec3::Vec3},
 };
@@ -48,137 +48,19 @@ pub fn get_triangles(corners: [Scalar; 8]) -> Vec<Triangle3d> {
 fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> HashMap<i8, Vec3> {
     let mut result = HashMap::new();
 
-    if edge_flags & 1 != 0 {
-        result.insert(
-            0,
-            interpolate_vec(
-                corners[0].coordinate,
-                corners[1].coordinate,
-                corners[0].value,
-                corners[1].value,
-            ),
-        );
-    }
-    if edge_flags & 2 != 0 {
-        result.insert(
-            1,
-            interpolate_vec(
-                corners[1].coordinate,
-                corners[2].coordinate,
-                corners[1].value,
-                corners[2].value,
-            ),
-        );
-    }
-    if edge_flags & 4 != 0 {
-        result.insert(
-            2,
-            interpolate_vec(
-                corners[2].coordinate,
-                corners[3].coordinate,
-                corners[2].value,
-                corners[3].value,
-            ),
-        );
-    }
-    if edge_flags & 8 != 0 {
-        result.insert(
-            3,
-            interpolate_vec(
-                corners[3].coordinate,
-                corners[0].coordinate,
-                corners[3].value,
-                corners[0].value,
-            ),
-        );
-    }
-    if edge_flags & 16 != 0 {
-        result.insert(
-            4,
-            interpolate_vec(
-                corners[4].coordinate,
-                corners[5].coordinate,
-                corners[4].value,
-                corners[5].value,
-            ),
-        );
-    }
-    if edge_flags & 32 != 0 {
-        result.insert(
-            5,
-            interpolate_vec(
-                corners[5].coordinate,
-                corners[6].coordinate,
-                corners[5].value,
-                corners[6].value,
-            ),
-        );
-    }
-    if edge_flags & 64 != 0 {
-        result.insert(
-            6,
-            interpolate_vec(
-                corners[6].coordinate,
-                corners[7].coordinate,
-                corners[6].value,
-                corners[7].value,
-            ),
-        );
-    }
-    if edge_flags & 128 != 0 {
-        result.insert(
-            7,
-            interpolate_vec(
-                corners[7].coordinate,
-                corners[4].coordinate,
-                corners[7].value,
-                corners[4].value,
-            ),
-        );
-    }
-    if edge_flags & 256 != 0 {
-        result.insert(
-            8,
-            interpolate_vec(
-                corners[0].coordinate,
-                corners[4].coordinate,
-                corners[0].value,
-                corners[4].value,
-            ),
-        );
-    }
-    if edge_flags & 512 != 0 {
-        result.insert(
-            9,
-            interpolate_vec(
-                corners[1].coordinate,
-                corners[5].coordinate,
-                corners[1].value,
-                corners[5].value,
-            ),
-        );
-    }
-    if edge_flags & 1024 != 0 {
-        result.insert(
-            10,
-            interpolate_vec(
-                corners[2].coordinate,
-                corners[6].coordinate,
-                corners[2].value,
-                corners[6].value,
-            ),
-        );
-    }
-    if edge_flags & 2048 != 0 {
-        result.insert(
-            11,
-            interpolate_vec(
-                corners[3].coordinate,
-                corners[7].coordinate,
-                corners[3].value,
-                corners[7].value,
-            ),
-        );
+    for i in 0..12 {
+        if edge_flags & (1 << i) != 0 {
+            let (a, b) = EDGE_CONNECTION[i];
+            result.insert(
+                i as i8,
+                interpolate_vec(
+                    corners[a].coordinate,
+                    corners[b].coordinate,
+                    corners[a].value,
+                    corners[b].value,
+                ),
+            );
+        }
     }
 
     result
