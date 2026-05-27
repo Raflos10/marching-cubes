@@ -1,4 +1,8 @@
-use crate::models::vec3::Vec3;
+#[cfg(not(feature = "bevy_math"))]
+pub use glam::Vec3;
+
+#[cfg(feature = "bevy_math")]
+pub use bevy_math::Vec3;
 
 pub(crate) fn interpolate(v1: f32, v2: f32, target: f32) -> f32 {
     let delta = v2 - v1;

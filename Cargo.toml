@@ -9,3 +9,4 @@ bevy_math = ["dep:bevy_math"]
 
 [dependencies]
 bevy_math = { version = "0.18.1", optional = true }
+glam = "0.33.0"

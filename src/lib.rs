@@ -1,9 +1,15 @@
 use std::collections::HashMap;
 
+#[cfg(not(feature = "bevy_math"))]
+pub use glam::Vec3;
+
+#[cfg(feature = "bevy_math")]
+pub use bevy_math::Vec3;
+
 use crate::{
     constants::{EDGE_CONNECTION, EDGE_TABLE, TRIANGLE_TABLE},
     math::interpolate_vec,
-    models::{scalar::Scalar, triangle3d::Triangle3d, vec3::Vec3},
+    models::{scalar::Scalar, triangle3d::Triangle3d},
 };
 
 pub(crate) mod constants;

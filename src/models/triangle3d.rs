@@ -1,4 +1,8 @@
-use crate::models::vec3::Vec3;
+#[cfg(not(feature = "bevy_math"))]
+pub use glam::Vec3;
+
+#[cfg(feature = "bevy_math")]
+pub use bevy_math::Vec3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Triangle3d {
@@ -17,9 +21,9 @@ impl Triangle3d {
 impl From<Triangle3d> for bevy_math::primitives::Triangle3d {
     fn from(triangle: Triangle3d) -> Self {
         Self::new(
-            triangle.vertices[0].into(),
-            triangle.vertices[1].into(),
-            triangle.vertices[2].into(),
+            triangle.vertices[0],
+            triangle.vertices[1],
+            triangle.vertices[2],
         )
     }
 }
@@ -28,9 +32,9 @@ impl From<Triangle3d> for bevy_math::primitives::Triangle3d {
 impl From<bevy_math::primitives::Triangle3d> for Triangle3d {
     fn from(triangle: bevy_math::primitives::Triangle3d) -> Self {
         Self::new(
-            triangle.vertices[0].into(),
-            triangle.vertices[1].into(),
-            triangle.vertices[2].into(),
+            triangle.vertices[0],
+            triangle.vertices[1],
+            triangle.vertices[2],
         )
     }
 }
