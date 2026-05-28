@@ -71,3 +71,27 @@ fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> HashMap<i8, Vec3> {
 
     result
 }
+
+pub fn get_vertex_gradients(vertices: Vec<Vec3>, sample: impl Fn(Vec3) -> f32) -> Vec<Vec3> {
+    vertices
+        .iter()
+        .map(|v| {
+            let x_vec = Vec3::new(0.01, 0.0, 0.0);
+            let y_vec = Vec3::new(0.0, 0.01, 0.0);
+            let z_vec = Vec3::new(0.0, 0.0, 0.01);
+
+            let x = sample(v - x_vec) - sample(v + x_vec);
+            let y = sample(v - y_vec) - sample(v + y_vec);
+            let z = sample(v - z_vec) - sample(v + z_vec);
+
+            Vec3 { x, y, z }
+        })
+        .collect()
+}
+
+pub fn get_normals(gradients: Vec<Vec3>) -> Vec<Vec3> {
+    gradients
+        .into_iter()
+        .map(|g| g.try_normalize().unwrap_or(g))
+        .collect()
+}
