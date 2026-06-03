@@ -37,7 +37,7 @@ pub fn get_triangles(corners: [Scalar; 8]) -> Vec<Triangle3d> {
 
     (0..14)
         .step_by(3)
-        .take_while(|&i| triangle_entry[i] < 0)
+        .take_while(|&i| triangle_entry[i] >= 0)
         .map(|i| {
             Triangle3d::new(
                 vertices[&(triangle_entry[i])],
