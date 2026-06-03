@@ -35,20 +35,17 @@ pub fn get_triangles(corners: [Scalar; 8]) -> Vec<Triangle3d> {
 
     let triangle_entry = TRIANGLE_TABLE[cube_flag_index as usize];
 
-    let mut result = vec![];
-    for i in (0..14).step_by(3) {
-        if triangle_entry[i] < 0 {
-            break;
-        }
-
-        result.push(Triangle3d::new(
-            vertices[&(triangle_entry[i])],
-            vertices[&(triangle_entry[i + 1])],
-            vertices[&(triangle_entry[i + 2])],
-        ));
-    }
-
-    result
+    (0..14)
+        .step_by(3)
+        .take_while(|&i| triangle_entry[i] < 0)
+        .map(|i| {
+            Triangle3d::new(
+                vertices[&(triangle_entry[i])],
+                vertices[&(triangle_entry[i + 1])],
+                vertices[&(triangle_entry[i + 2])],
+            )
+        })
+        .collect()
 }
 
 fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> HashMap<i8, Vec3> {
@@ -72,26 +69,21 @@ fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> HashMap<i8, Vec3> {
     result
 }
 
-pub fn get_vertex_gradients(vertices: Vec<Vec3>, sample: impl Fn(Vec3) -> f32) -> Vec<Vec3> {
+pub fn get_normals(vertices: &[Vec3], sample: impl Fn(Vec3) -> f32) -> Vec<Vec3> {
+    let epsilon = 0.01;
+    let x_vec = Vec3::new(epsilon, 0.0, 0.0);
+    let y_vec = Vec3::new(0.0, epsilon, 0.0);
+    let z_vec = Vec3::new(0.0, 0.0, epsilon);
+
     vertices
         .iter()
         .map(|v| {
-            let x_vec = Vec3::new(0.01, 0.0, 0.0);
-            let y_vec = Vec3::new(0.0, 0.01, 0.0);
-            let z_vec = Vec3::new(0.0, 0.0, 0.01);
-
             let x = sample(v - x_vec) - sample(v + x_vec);
             let y = sample(v - y_vec) - sample(v + y_vec);
             let z = sample(v - z_vec) - sample(v + z_vec);
 
-            Vec3 { x, y, z }
+            let gradient = Vec3::new(x, y, z);
+            gradient.try_normalize().unwrap_or(gradient)
         })
-        .collect()
-}
-
-pub fn get_normals(gradients: Vec<Vec3>) -> Vec<Vec3> {
-    gradients
-        .into_iter()
-        .map(|g| g.try_normalize().unwrap_or(g))
         .collect()
 }
