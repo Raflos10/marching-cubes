@@ -1,5 +1,3 @@
-use std::collections::HashMap;
-
 #[cfg(not(feature = "bevy_math"))]
 pub use glam::Vec3;
 
@@ -40,33 +38,29 @@ pub fn get_triangles(corners: [Scalar; 8]) -> Vec<Triangle3d> {
         .take_while(|&i| triangle_entry[i] >= 0)
         .map(|i| {
             Triangle3d::new(
-                vertices[&(triangle_entry[i])],
-                vertices[&(triangle_entry[i + 1])],
-                vertices[&(triangle_entry[i + 2])],
+                vertices[triangle_entry[i] as usize],
+                vertices[triangle_entry[i + 1] as usize],
+                vertices[triangle_entry[i + 2] as usize],
             )
         })
         .collect()
 }
 
-fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> HashMap<i8, Vec3> {
-    let mut result = HashMap::new();
-
-    for i in 0..12 {
+fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> [Vec3; 12] {
+    std::array::from_fn(|i| {
         if edge_flags & (1 << i) != 0 {
             let (a, b) = EDGE_CONNECTION[i];
-            result.insert(
-                i as i8,
-                interpolate_vec(
-                    corners[a].coordinate,
-                    corners[b].coordinate,
-                    corners[a].value,
-                    corners[b].value,
-                ),
-            );
-        }
-    }
 
-    result
+            interpolate_vec(
+                corners[a].coordinate,
+                corners[b].coordinate,
+                corners[a].value,
+                corners[b].value,
+            )
+        } else {
+            Vec3::NAN
+        }
+    })
 }
 
 pub fn get_normals(vertices: &[Vec3], sample: impl Fn(Vec3) -> f32) -> Vec<Vec3> {
