@@ -7,7 +7,7 @@ pub use bevy_math::Vec3;
 use crate::{
     constants::{EDGE_CONNECTION, EDGE_TABLE, TRIANGLE_TABLE},
     math::interpolate_vec,
-    models::{scalar::Scalar, triangle3d::Triangle3d},
+    models::{scalar::Scalar, triangle3d::Triangle3d, vertex_buffer::VertexBuffer},
 };
 
 pub(crate) mod constants;
@@ -44,6 +44,27 @@ pub fn get_triangles(corners: [Scalar; 8]) -> Vec<Triangle3d> {
             )
         })
         .collect()
+}
+
+pub fn get_vertex_buffer(corners: [Scalar; 8]) -> Option<VertexBuffer> {
+    let mut cube_flag_index: u8 = 0;
+
+    for (i, corner) in corners.iter().enumerate() {
+        if corner.value >= 0.0 {
+            cube_flag_index |= 1 << i;
+        }
+    }
+
+    let edge_flags = EDGE_TABLE[cube_flag_index as usize];
+
+    if edge_flags == 0 {
+        return None;
+    }
+
+    Some(VertexBuffer::new(
+        &get_vertices(edge_flags, corners),
+        &TRIANGLE_TABLE[cube_flag_index as usize],
+    ))
 }
 
 fn get_vertices(edge_flags: u16, corners: [Scalar; 8]) -> [Vec3; 12] {
