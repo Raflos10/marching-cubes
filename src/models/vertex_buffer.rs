@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[cfg(not(feature = "bevy_math"))]
 pub use glam::Vec3;
 
@@ -45,6 +47,44 @@ impl VertexBuffer {
             .iter()
             .map(|&i| old_to_new[i as usize])
             .collect::<Vec<u32>>();
+
+        Self {
+            vertices: new_vertices,
+            indices: new_indices,
+        }
+    }
+
+    pub fn deduplicate(self) -> Self {
+        let mut existing = HashMap::new();
+        let mut new_vertices = vec![];
+
+        let moved: HashMap<u32, u32> = self
+            .vertices
+            .into_iter()
+            .enumerate()
+            .map(|(i, v)| {
+                let key = (v.x.to_bits(), v.y.to_bits(), v.z.to_bits());
+
+                if existing.contains_key(&key) {
+                    (i as u32, existing[&key])
+                } else {
+                    let new_length = new_vertices.len() as u32;
+                    existing.insert(key, new_length);
+                    new_vertices.push(v);
+                    (i as u32, new_length)
+                }
+            })
+            .collect();
+
+        let new_indices: Vec<u32> = self
+            .indices
+            .iter()
+            .map(|i| {
+                *moved.get(i).expect(&format!(
+                    "Index found ({i}) that didn't correspond to any vertex"
+                ))
+            })
+            .collect();
 
         Self {
             vertices: new_vertices,
