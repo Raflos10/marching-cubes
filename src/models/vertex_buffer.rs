@@ -26,21 +26,18 @@ impl VertexBuffer {
 
     pub fn clean(self) -> Self {
         let mut old_to_new = vec![u32::MAX; self.vertices.len()];
-        let mut new_count = 0;
-        let new_vertices = self
+        let mut new_vertices = vec![];
+
+        self
             .vertices
             .iter()
             .enumerate()
-            .flat_map(|(i, &v)| {
+            .for_each(|(i, &v)| {
                 if !v.is_nan() {
-                    old_to_new[i] = new_count;
-                    new_count += 1;
-                    Some(v)
-                } else {
-                    None
+                    old_to_new[i] = new_vertices.len() as u32;
+                    new_vertices.push(v);
                 }
-            })
-            .collect::<Vec<Vec3>>();
+            });
 
         let new_indices = self
             .indices
