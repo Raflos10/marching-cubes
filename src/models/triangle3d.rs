@@ -1,7 +1,7 @@
-#[cfg(not(feature = "bevy_math"))]
+#[cfg(not(feature = "bevy"))]
 pub use glam::Vec3;
 
-#[cfg(feature = "bevy_math")]
+#[cfg(feature = "bevy")]
 pub use bevy_math::Vec3;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -17,8 +17,8 @@ impl Triangle3d {
     }
 }
 
-#[cfg(feature = "bevy_math")]
-impl From<Triangle3d> for bevy_math::primitives::Triangle3d {
+#[cfg(feature = "bevy")]
+impl From<Triangle3d> for bevy_shape::Triangle3d {
     fn from(triangle: Triangle3d) -> Self {
         Self::new(
             triangle.vertices[0],
@@ -28,9 +28,9 @@ impl From<Triangle3d> for bevy_math::primitives::Triangle3d {
     }
 }
 
-#[cfg(feature = "bevy_math")]
-impl From<bevy_math::primitives::Triangle3d> for Triangle3d {
-    fn from(triangle: bevy_math::primitives::Triangle3d) -> Self {
+#[cfg(feature = "bevy")]
+impl From<bevy_shape::Triangle3d> for Triangle3d {
+    fn from(triangle: bevy_shape::Triangle3d) -> Self {
         Self::new(
             triangle.vertices[0],
             triangle.vertices[1],

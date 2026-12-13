@@ -1,7 +1,7 @@
-#[cfg(not(feature = "bevy_math"))]
+#[cfg(not(feature = "bevy"))]
 pub use glam::Vec3;
 
-#[cfg(feature = "bevy_math")]
+#[cfg(feature = "bevy")]
 pub use bevy_math::Vec3;
 
 use crate::{

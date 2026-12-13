@@ -5,8 +5,9 @@ edition = "2024"
 
 [features]
 default = []
-bevy_math = ["dep:bevy_math"]
+bevy = ["dep:bevy_math", "dep:bevy_shape"]
 
 [dependencies]
-bevy_math = { version = "0.18.1", optional = true }
+bevy_math = { version = "0.20", optional = true }
+bevy_shape = { version = "0.20", optional = true }
 glam = "0.33.0"
