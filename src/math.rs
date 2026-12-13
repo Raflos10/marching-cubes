@@ -1,7 +1,7 @@
-#[cfg(not(feature = "bevy_math"))]
+#[cfg(not(feature = "bevy"))]
 pub use glam::Vec3;
 
-#[cfg(feature = "bevy_math")]
+#[cfg(feature = "bevy")]
 pub use bevy_math::Vec3;
 
 pub(crate) fn interpolate(v1: f32, v2: f32, target: f32) -> f32 {
